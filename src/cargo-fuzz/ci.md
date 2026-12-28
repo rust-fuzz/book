@@ -62,3 +62,17 @@ jobs:
         name: fuzzing-artifacts-${{ matrix.fuzz_target }}-${{ github.sha }}
         path: fuzz/artifacts
 ```
+
+## Longer Runs
+
+The workflow above starts from a fresh checkout every time, so any new inputs it
+finds are lost when the job ends. For longer, scheduled runs, save the corpus
+(`fuzz/corpus`) between runs, for example with `actions/cache`, so that each run
+picks up where the last one stopped.
+
+To spread the work over several machines, start each one from the same corpus
+and combine what they find with libFuzzer's `-merge=1` option, which keeps only
+the inputs that add coverage. [This write-up][distributed-fuzzing] walks through
+a full GitHub Actions setup.
+
+[distributed-fuzzing]: https://depot.dev/blog/distributed-rust-fuzzing
